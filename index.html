@@ -441,6 +441,14 @@ body .toast { bottom: 100px; }
 .rp-ans { margin: 3pt 0; }
 .rp-sol { margin-top: 4pt; padding: 4pt 8pt; border-left: 2pt solid #0b7a8c; background: #f0fdfa; font-size: .93em; }
 .rp-sol > b:first-child { color: #0b7a8c; }
+/* vòng xoay bốc ngẫu nhiên */
+.rnd-dials { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; margin-bottom: 4px; }
+.rnd-d { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rnd-d > span { font-size: .74rem; font-weight: 600; color: var(--ink-2); text-align: center; line-height: 1.2; }
+.rnd-d > span small { display: block; color: var(--muted); font-weight: 500; }
+.rnd-d .dial { gap: 8px; }
+.rnd-d .dial-face { box-shadow: 0 14px 26px -14px rgba(7,11,46,.7), 0 0 0 4px rgba(255,255,255,.8), 0 0 0 5px rgba(15,23,42,.06); }
+.rnd-d .dial-btns button { width: 38px; height: 28px; font-size: 1rem; border-radius: 9px; }
 
 
 :root {
@@ -1123,6 +1131,58 @@ input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top:
 @media (min-width: 901px) { .hero .stats { margin-top: 48px; } }
 @media (max-width: 900px) { .hero-wave { top: 60px; height: 300px; } }
 
+/* ===================== VÒNG XOAY CHỌN SỐ ===================== */
+.dial { display: flex; flex-direction: column; align-items: center; gap: 12px; user-select: none; -webkit-user-select: none; }
+.dial-face { position: relative; width: var(--dsz); height: var(--dsz); border-radius: 50%; touch-action: none; cursor: grab; outline: none;
+  box-shadow: 0 22px 44px -18px rgba(7,11,46,.75), 0 0 0 6px rgba(255,255,255,.7), 0 0 0 7px rgba(15,23,42,.06); transition: transform .3s var(--ease-spring), box-shadow .3s; }
+.dial-face:hover { transform: translateY(-2px); }
+.dial.drag .dial-face { cursor: grabbing; transform: scale(1.035); box-shadow: 0 28px 54px -18px rgba(7,11,46,.85), 0 0 0 6px rgba(255,255,255,.8), 0 0 0 10px rgba(56,189,248,.18); }
+.dial-face:focus-visible { box-shadow: 0 22px 44px -18px rgba(7,11,46,.75), 0 0 0 6px rgba(255,255,255,.7), 0 0 0 10px rgba(56,189,248,.45); }
+.dial-face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dial-arc { transition: stroke-dashoffset .18s var(--ease-out-expo), opacity .2s; }
+.dial.drag .dial-arc { transition: none; }
+.dial-knob { transition: transform .18s var(--ease-out-expo); }
+.dial.drag .dial-knob { transition: none; }
+.dial-knob circle:first-child { filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+.dial-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; pointer-events: none; }
+.dial-v { display: block; font-size: calc(var(--dsz) * .25); font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-shadow: 0 4px 18px rgba(56,189,248,.35); }
+.dial-v.bump { animation: dialBump .3s var(--ease-spring); }
+@keyframes dialBump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.dial-u { font-size: calc(var(--dsz) * .072); font-weight: 600; color: rgba(226,232,240,.75); letter-spacing: .04em; margin-top: 2px; }
+.dial-s { display: block; font-size: calc(var(--dsz) * .058); color: rgba(226,232,240,.45); margin-top: 1px; min-height: 1em; }
+.dial-btns { display: flex; gap: 8px; }
+.dial-btns button { width: 46px; height: 34px; border-radius: 11px; border: 1px solid var(--line); background: #fff; font-size: 1.15rem; font-weight: 700; color: var(--ink-2); transition: transform .2s var(--ease-spring), background .15s; }
+.dial-btns button:hover { background: #F1F5F9; } .dial-btns button:active { transform: scale(.9); }
+.dial.off { opacity: .5; } .dial.off .dial-face { cursor: not-allowed; } .dial.off .dial-btns button { cursor: not-allowed; }
+
+.tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tcard { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 16px;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 16px 34px -22px rgba(15,23,42,.35); transition: transform .3s var(--ease-spring), box-shadow .3s, opacity .3s; overflow: hidden; }
+.tcard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.tcard[data-t=mcq] { --c1: #1F2FE0; --c2: #38BDF8; } .tcard[data-t=tf] { --c1: #0B7A8C; --c2: #2DD4BF; } .tcard[data-t=short] { --c1: #7C3AED; --c2: #A78BFA; }
+.tcard:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 24px 44px -22px rgba(15,23,42,.42); }
+.tcard.zero .tc-dial { filter: saturate(.4); }
+.tc-h { display: flex; align-items: center; gap: 12px; }
+.tc-ro { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; font-weight: 800; font-size: .88rem; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 8px 16px -8px var(--c1); }
+.tc-h b { display: block; font-size: .95rem; line-height: 1.25; }
+.tc-h span { font-size: .76rem; color: var(--muted); }
+.tc-dial { display: flex; justify-content: center; padding: 4px 0; }
+.tc-f { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.tc-f .tsum b { font-size: 1.25rem; }
+.timecard { display: flex; align-items: center; gap: 32px; padding: 24px 28px; border-radius: 22px; }
+.tc-txt b { display: block; font-size: 1.05rem; margin-bottom: 6px; }
+.tc-txt p { font-size: .88rem; color: var(--muted); margin-bottom: 12px; max-width: 420px; }
+@media (max-width: 900px) {
+  .tcards { grid-template-columns: 1fr 1fr; }
+  .tcards .tcard:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .tcards { grid-template-columns: 1fr; }
+  .timecard { flex-direction: column; text-align: center; }
+  .tc-txt p { margin-left: auto; margin-right: auto; }
+}
+.tc-h .tc-ro { color: #fff; font-size: .88rem; }
+
 </style>
 </head>
 <body>
@@ -1212,16 +1272,19 @@ input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top:
         <div class="sec-h"><h2><em>02</em>Cấu trúc đề</h2>
           <div class="presets"><button class="btn-text" data-preset="std">Chuẩn 2025</button><button class="btn-text" data-preset="scale">Quy đổi về 10 điểm</button><button class="btn-text" data-preset="max">Tối đa</button></div>
         </div>
-        <div class="panel" id="typeRows" data-spot></div>
+        <div class="tcards" id="typeRows"></div>
       </div>
 
       <div class="sec">
         <div class="sec-h"><h2><em>03</em>Thời gian</h2></div>
-        <div class="panel"><div class="timerow">
-          <div class="tname"><b>Thời gian làm bài</b><span>Hết giờ hệ thống tự nộp bài</span></div>
-          <div class="slider-wrap"><input type="range" id="minRange" min="5" max="150" step="5"><div class="sval num"><b id="minVal">50</b> phút</div></div>
-          <label class="check"><input type="checkbox" id="minAuto"> Tự tính theo số câu</label>
-        </div></div>
+        <div class="panel timecard" data-spot>
+          <div id="minDial"></div>
+          <div class="tc-txt">
+            <b>Thời gian làm bài</b>
+            <p>Xoay vòng để chọn số phút (mỗi nấc 5 phút). Hết giờ hệ thống tự động nộp bài.</p>
+            <label class="sw"><input type="checkbox" id="minAuto"><span></span>Tự tính theo số câu (50 phút / 28 câu)</label>
+          </div>
+        </div>
       </div>
       <div class="sec" id="histSec" style="display:none">
         <div class="sec-h"><h2><em>04</em>Lịch sử làm bài</h2><button class="btn-text" id="histClear">Xóa lịch sử</button></div>
@@ -4945,6 +5008,101 @@ function renderLatexIn() {} /* công thức đã được dựng sẵn */
 const quizItems = JSON.parse(document.getElementById("quizData").textContent);
 </script>
 <script>
+/* ===== Vòng xoay chọn số (kiểu hẹn giờ iPhone) ===== */
+(function () {
+  "use strict";
+  let uid = 0;
+  const NS = "http://www.w3.org/2000/svg";
+  function Dial(host, o) {
+    const self = this;
+    o = Object.assign({ min: 0, max: 10, value: 0, step: 1, c1: "#38BDF8", c2: "#1F2FE0", unit: "câu", sub: null, size: 200, onChange: null, ticks: null, label: "" }, o);
+    this.o = o; this.v = o.value; this.dis = false;
+    const id = "dg" + (++uid), R = 72, C = 2 * Math.PI * R;
+    this.C = C; this.R = R;
+    host.classList.add("dial");
+    host.style.setProperty("--dsz", o.size + "px");
+    host.innerHTML = `
+      <div class="dial-face" tabindex="0" role="slider" aria-label="${o.label}">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.c1}"/><stop offset="1" stop-color="${o.c2}"/></linearGradient>
+            <radialGradient id="${id}d" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1B2560"/><stop offset="1" stop-color="#070B2E"/></radialGradient>
+            <filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <circle cx="100" cy="100" r="98" fill="url(#${id}d)"/>
+          <circle cx="100" cy="100" r="97" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>
+          <g class="dial-ticks"></g>
+          <circle cx="100" cy="100" r="${R}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="16"/>
+          <circle class="dial-arc" cx="100" cy="100" r="${R}" fill="none" stroke="url(#${id})" stroke-width="16" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${C}" stroke-dashoffset="${C}" filter="url(#${id}g)"/>
+          <g class="dial-knob"><circle r="13" fill="#fff"/><circle r="5" fill="${o.c2}"/></g>
+        </svg>
+        <div class="dial-center"><b class="dial-v">0</b><span class="dial-u">${o.unit}</span><small class="dial-s"></small></div>
+      </div>
+      <div class="dial-btns"><button type="button" data-d="-1" aria-label="Giảm">−</button><button type="button" data-d="1" aria-label="Tăng">+</button></div>`;
+    this.face = host.querySelector(".dial-face"); this.arc = host.querySelector(".dial-arc"); this.knob = host.querySelector(".dial-knob");
+    this.vEl = host.querySelector(".dial-v"); this.sEl = host.querySelector(".dial-s"); this.tg = host.querySelector(".dial-ticks"); this.host = host;
+    this.drawTicks();
+    // kéo
+    const ang = e => { const r = this.face.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); let a = Math.atan2(x, -y) / (2 * Math.PI); return a < 0 ? a + 1 : a; };
+    let drag = false, lastF = 0;
+    const fromF = f => o.min + Math.round(f * (o.max - o.min) / o.step) * o.step;
+    const curF = () => o.max > o.min ? (this.v - o.min) / (o.max - o.min) : 0;
+    this.face.addEventListener("pointerdown", e => {
+      if (this.dis) return; e.preventDefault();
+      drag = true; this.face.setPointerCapture(e.pointerId); host.classList.add("drag");
+      lastF = curF(); const f = ang(e);
+      // bấm gần vòng: nhảy tới vị trí đó
+      const r = this.face.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), dist = Math.hypot(dx, dy) / (r.width / 2);
+      if (dist > .55) { this.set(fromF(f), false); lastF = f; }
+    });
+    this.face.addEventListener("pointermove", e => {
+      if (!drag) return;
+      let f = ang(e);
+      if (lastF > .75 && f < .25) f = 1; else if (lastF < .25 && f > .75) f = 0;
+      lastF = f; this.set(fromF(f), false);
+    });
+    const end = () => { drag = false; host.classList.remove("drag"); };
+    this.face.addEventListener("pointerup", end); this.face.addEventListener("pointercancel", end);
+    this.face.addEventListener("wheel", e => { if (this.dis) return; e.preventDefault(); this.set(this.v + (e.deltaY < 0 ? o.step : -o.step), false); }, { passive: false });
+    this.face.addEventListener("keydown", e => {
+      if (this.dis) return;
+      const k = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (k) { e.preventDefault(); this.set(this.v + k * o.step, false); }
+      if (e.key === "Home") this.set(o.min, false); if (e.key === "End") this.set(o.max, false);
+    });
+    host.querySelector(".dial-btns").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && !this.dis) this.set(this.v + +b.dataset.d * o.step, false); });
+    this.set(o.value, true);
+  }
+  Dial.prototype.drawTicks = function () {
+    const o = this.o, n = o.ticks || Math.min(60, Math.max(4, (o.max - o.min) / o.step));
+    let h = "";
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 2 * Math.PI, major = n <= 12 || i % 5 === 0, r1 = 89, r2 = major ? 83 : 86;
+      h += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + r2 * Math.sin(a)}" y2="${100 - r2 * Math.cos(a)}" stroke="rgba(255,255,255,${major ? .45 : .18})" stroke-width="${major ? 2 : 1.2}" stroke-linecap="round"/>`;
+    }
+    this.tg.innerHTML = h;
+  };
+  Dial.prototype.set = function (v, silent) {
+    const o = this.o;
+    v = Math.max(o.min, Math.min(o.max, Math.round(v / o.step) * o.step));
+    const changed = v !== this.v; this.v = v;
+    const f = o.max > o.min ? (v - o.min) / (o.max - o.min) : 0;
+    this.arc.setAttribute("stroke-dashoffset", this.C * (1 - f));
+    this.arc.style.opacity = f > 0 ? 1 : 0;
+    const a = f * 2 * Math.PI;
+    this.knob.setAttribute("transform", `translate(${100 + this.R * Math.sin(a)} ${100 - this.R * Math.cos(a)})`);
+    if (this.vEl.textContent !== String(v)) { this.vEl.textContent = v; if (!silent) { this.vEl.classList.remove("bump"); void this.vEl.offsetWidth; this.vEl.classList.add("bump"); } }
+    this.sEl.textContent = o.sub ? o.sub(v) : `/ ${o.max}`;
+    this.face.setAttribute("aria-valuenow", v); this.face.setAttribute("aria-valuemin", o.min); this.face.setAttribute("aria-valuemax", o.max);
+    if (changed && !silent) { if (window.__tick) window.__tick(); if (o.onChange) o.onChange(v); }
+  };
+  Dial.prototype.setMax = function (m) { this.o.max = m; this.drawTicks(); this.set(Math.min(this.v, m), true); };
+  Dial.prototype.disable = function (d) { this.dis = !!d; this.host.classList.toggle("off", !!d); };
+  window.Dial = Dial;
+})();
+
+</script>
+<script>
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -4981,6 +5139,7 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
   }
   const SFX = {
     tap() { tone(880, 0, .05, "sine", .035); },
+    tick() { tone(1500, 0, .025, "square", .012); },
     select() { tone(660, 0, .07, "triangle", .05); tone(990, .03, .06, "sine", .03); },
     ok() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .07, .22, "triangle", .07)); },
     half() { [523.25, 659.25].forEach((f, i) => tone(f, i * .08, .2, "triangle", .06)); },
@@ -4991,6 +5150,8 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
     finish() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * .1, .45, "triangle", .07)); }
   };
   function sfx(n) { if (sndOn && SFX[n]) try { SFX[n](); } catch (e) {} }
+  let lastTick = 0;
+  window.__tick = () => { const n = performance.now(); if (n - lastTick > 35) { lastTick = n; sfx("tick"); } };
   function syncSnd() { document.querySelectorAll("[data-snd]").forEach(b => { b.classList.toggle("off", !sndOn); b.innerHTML = ico(sndOn ? "sound" : "mute"); b.title = sndOn ? "Tắt âm thanh" : "Bật âm thanh"; }); }
 
   /* ================= cấu hình ================= */
@@ -5014,6 +5175,7 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
   function setText(el, v) { v = String(v); if (el.textContent !== v) { el.textContent = v; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
   function setRangeFill(el) { const mn = +el.min, mx = +el.max; el.style.setProperty("--p", (mx > mn ? (el.value - mn) / (mx - mn) * 100 : 0) + "%"); }
 
+  let minDial = null;
   function renderSetup() {
     const counts = TYPES.map(({ t }) => avail(t));
     const essay = quizItems.filter(x => x.type === "essay").length;
@@ -5021,15 +5183,24 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
       TYPES.map(({ name }, i) => `<div><b>${counts[i]}</b><span>${name}</span></div>`).join("") +
       (essay ? `<div><b>${essay}</b><span>Tự luận (chỉ ở ngân hàng)</span></div>` : "");
     document.querySelectorAll("#modePick .mode").forEach(b => b.classList.toggle("on", b.dataset.mode === cfg.mode));
+    const DC = { mcq: ["#38BDF8", "#1F2FE0"], tf: ["#5EEAD4", "#0B7A8C"], short: ["#C4B5FD", "#7C3AED"] };
     $("typeRows").innerHTML = TYPES.map(({ t, name, part }) => `
-      <div class="trow" data-t="${t}">
-        <div class="tname" data-roman="${part.replace("Phần ", "")}"><b>${name}</b><span>${part} · ngân hàng có ${avail(t)} câu</span></div>
-        <div class="slider-wrap"><input type="range" class="rq" min="0" max="${avail(t)}" step="1" value="${cfg.q[t]}" aria-label="Số câu ${name}"><div class="sval"><b class="vq">${cfg.q[t]}</b> câu</div></div>
-        <div class="pts"><span class="plabel">Điểm mỗi câu</span><div class="stepper"><button type="button" data-dp="-0.05" aria-label="Giảm">${ico("minus")}</button><input class="ip" inputmode="decimal" value="${fmt(cfg.p[t])}" aria-label="Điểm mỗi câu"><button type="button" data-dp="0.05" aria-label="Tăng">${ico("plus")}</button></div></div>
-        <div class="tsum"><span>Cộng</span><b class="vs">0</b></div>
+      <div class="tcard" data-t="${t}" data-spot>
+        <div class="tc-h"><span class="tc-ro">${part.replace("Phần ", "")}</span><div><b>${name}</b><span>${part} · ngân hàng có ${avail(t)} câu</span></div></div>
+        <div class="tc-dial"></div>
+        <div class="tc-f">
+          <div class="pts"><span class="plabel">Điểm mỗi câu</span><div class="stepper"><button type="button" data-dp="-0.05" aria-label="Giảm">${ico("minus")}</button><input class="ip" inputmode="decimal" value="${fmt(cfg.p[t])}" aria-label="Điểm mỗi câu"><button type="button" data-dp="0.05" aria-label="Tăng">${ico("plus")}</button></div></div>
+          <div class="tsum"><span>Cộng</span><b class="vs">0</b></div>
+        </div>
       </div>`).join("");
-    document.querySelectorAll("#typeRows .rq").forEach(setRangeFill);
-    const mr = $("minRange"); mr.value = minutes(); setRangeFill(mr);
+    document.querySelectorAll("#typeRows .tcard").forEach(card => {
+      const t = card.dataset.t;
+      new Dial(card.querySelector(".tc-dial"), { min: 0, max: avail(t), value: cfg.q[t], c1: DC[t][0], c2: DC[t][1], unit: "câu", size: 196, label: "Số câu " + TMAP[t].name,
+        onChange: v => { cfg.q[t] = v; refreshSetup(); } });
+    });
+    minDial = new Dial($("minDial"), { min: 5, max: 150, step: 5, value: minutes(), c1: "#FCD34D", c2: "#F97316", unit: "phút", size: 176, ticks: 30, label: "Thời gian làm bài",
+      sub: v => v >= 60 ? `${Math.floor(v / 60)} giờ ${v % 60 ? (v % 60) + " phút" : ""}` : "",
+      onChange: v => { cfg.minutes = v; refreshSetup(); } });
     $("minAuto").checked = cfg.auto;
     refreshSetup(); renderResume(); renderHist();
   }
@@ -5054,16 +5225,12 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
       <div class="hist-list">${H.slice(-5).reverse().map(r => `<div class="hist-row"><span class="md ${r.mode === "practice" ? "p" : ""}">${r.mode === "practice" ? "Luyện tập" : "Thi thử"}</span><span class="dtm">${dfmt(r.t)} · ${r.n} câu</span><span class="sc">${fmt(r.ten.toFixed(2))}</span></div>`).join("")}</div>`;
   }
   function refreshSetup() {
-    document.querySelectorAll("#typeRows .trow").forEach(row => {
+    document.querySelectorAll("#typeRows .tcard").forEach(row => {
       const t = row.dataset.t;
-      setText(row.querySelector(".vq"), cfg.q[t]);
       setText(row.querySelector(".vs"), fmt(cfg.q[t] * cfg.p[t]));
-      row.style.opacity = cfg.q[t] ? 1 : .62;
+      row.classList.toggle("zero", !cfg.q[t]);
     });
-    const mr = $("minRange");
-    if (cfg.auto) { mr.value = autoMin(); setRangeFill(mr); }
-    mr.disabled = cfg.auto; mr.style.opacity = cfg.auto ? .55 : 1;
-    setText($("minVal"), minutes());
+    if (minDial) { if (cfg.auto) minDial.set(autoMin(), true); minDial.disable(cfg.auto); }
     const tp = totP();
     setText($("sumQ"), totQ());
     const d = Math.abs(tp - 10);
@@ -5077,17 +5244,15 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
     $("modePick").addEventListener("click", e => { const b = e.target.closest(".mode"); if (!b) return; cfg.mode = b.dataset.mode; document.querySelectorAll("#modePick .mode").forEach(x => x.classList.toggle("on", x === b)); saveCfg(); });
     const rows = $("typeRows");
     rows.addEventListener("input", e => {
-      const row = e.target.closest(".trow"); if (!row) return; const t = row.dataset.t;
-      if (e.target.classList.contains("rq")) { cfg.q[t] = +e.target.value; setRangeFill(e.target); }
+      const row = e.target.closest(".tcard"); if (!row) return; const t = row.dataset.t;
       if (e.target.classList.contains("ip")) cfg.p[t] = Math.max(0, r3(numv(e.target.value, cfg.p[t])));
       refreshSetup();
     });
-    rows.addEventListener("change", e => { if (e.target.classList.contains("ip")) { const t = e.target.closest(".trow").dataset.t; e.target.value = fmt(cfg.p[t]); } });
+    rows.addEventListener("change", e => { if (e.target.classList.contains("ip")) { const t = e.target.closest(".tcard").dataset.t; e.target.value = fmt(cfg.p[t]); } });
     rows.addEventListener("click", e => {
-      const b = e.target.closest("[data-dp]"); if (!b) return; const row = b.closest(".trow"), t = row.dataset.t;
+      const b = e.target.closest("[data-dp]"); if (!b) return; const row = b.closest(".tcard"), t = row.dataset.t;
       cfg.p[t] = Math.max(0, r3(cfg.p[t] + +b.dataset.dp)); row.querySelector(".ip").value = fmt(cfg.p[t]); refreshSetup();
     });
-    $("minRange").addEventListener("input", e => { cfg.minutes = +e.target.value; setRangeFill(e.target); refreshSetup(); });
     $("minAuto").addEventListener("change", e => { cfg.auto = e.target.checked; if (!cfg.auto) cfg.minutes = autoMin(); refreshSetup(); });
     document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.preset;
@@ -6286,11 +6451,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     $("fSrc").innerHTML = SETS.map(s => `<button type="button" class="fchip" data-s="${s}"><span class="dot"></span>Bộ ${s}<span class="c"></span></button>`).join("");
   }
   function avail(t) { return BANK.filter(x => x.type === t && passBase(x)).length; }
+  const RND_C = { mcq: ["#38BDF8", "#1F2FE0"], tf: ["#5EEAD4", "#0B7A8C"], short: ["#C4B5FD", "#7C3AED"], essay: ["#F9A8D4", "#DB2777"] };
   function renderRnd() {
-    $("rndRows").innerHTML = TYPES.map(T => {
-      const a = avail(T.t), v = Math.min(st.rnd[T.t], a);
-      return `<div class="rrow" data-t="${T.t}"><label>${T.name}<small>có ${a}</small></label><input type="range" min="0" max="${a}" value="${v}" style="--p:${a ? v / a * 100 : 0}%"><b>${v}</b></div>`;
-    }).join("");
+    $("rndRows").innerHTML = `<div class="rnd-dials">` + TYPES.map(T => `<div class="rnd-d" data-t="${T.t}"><div class="dh"></div><span>${T.name}<small>có ${avail(T.t)}</small></span></div>`).join("") + `</div>`;
+    document.querySelectorAll("#rndRows .rnd-d").forEach(el => {
+      const t = el.dataset.t, a = avail(t);
+      st.rnd[t] = Math.min(st.rnd[t], a);
+      new Dial(el.querySelector(".dh"), { min: 0, max: a, value: st.rnd[t], c1: RND_C[t][0], c2: RND_C[t][1], unit: "câu", size: 112, label: "Bốc " + TN[t].name, onChange: v => { st.rnd[t] = v; } });
+    });
   }
 
   /* ---------- lọc ---------- */
@@ -6373,7 +6541,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const doRange = () => { const ns = parseRange($("bkRange").value); if (!ns.length) return toast("Nhập số câu hợp lệ, ví dụ: 1-10, 15, 20-25"); ns.forEach(n => setSel(n, true)); changed(); toast(`Đã chọn ${ns.length} câu`); $("bkRange").value = ""; };
     $("bkRangeGo").addEventListener("click", doRange);
     $("bkRange").addEventListener("keydown", e => { if (e.key === "Enter") doRange(); });
-    $("rndRows").addEventListener("input", e => { const r = e.target.closest(".rrow"); if (!r) return; const v = +e.target.value; st.rnd[r.dataset.t] = v; r.querySelector("b").textContent = v; e.target.style.setProperty("--p", (e.target.max > 0 ? v / e.target.max * 100 : 0) + "%"); });
     $("rndMode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.rndMode = b.dataset.v; document.querySelectorAll("#rndMode button").forEach(x => x.classList.toggle("on", x === b)); });
     $("rndGo").addEventListener("click", () => {
       const picked = [];
