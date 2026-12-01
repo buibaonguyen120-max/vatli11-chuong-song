@@ -409,6 +409,39 @@ body .toast { bottom: 100px; }
 .xm-done a { text-decoration: none; }
 @media (max-width: 980px) { .xm-busy { position: fixed; } }
 
+/* ===== Bản in kết quả bài làm ===== */
+.rp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp .pr-name b { font-weight: bold; }
+.rp-box { display: flex; gap: 14pt; align-items: center; border: 1pt solid #1e293b; border-radius: 6pt; padding: 8pt 12pt; margin: 8pt 0 10pt; break-inside: avoid; }
+.rp-score { text-align: center; min-width: 96pt; padding-right: 14pt; border-right: .6pt solid #94a3b8; }
+.rp-score b { display: block; font-size: 30pt; line-height: 1; }
+.rp-score span { font-size: .85em; }
+.rp-score i { display: inline-block; margin-top: 4pt; font-style: normal; font-weight: bold; font-size: .8em; padding: 1pt 7pt; border: .8pt solid #1e293b; border-radius: 10pt; }
+.rp-meta { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 14pt; font-size: .92em; }
+.rp-meta b { font-weight: bold; }
+.rp-h { font-size: 1em; font-weight: bold; text-transform: uppercase; margin: 12pt 0 5pt; }
+.rp-tbl { width: 100%; border-collapse: collapse; font-size: .86em; margin-bottom: 6pt; }
+.rp-tbl th, .rp-tbl td { border: .6pt solid #94a3b8; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+.rp-tbl th { background: #f1f5f9; font-weight: bold; }
+.rp-tbl td.c, .rp-tbl th.c { text-align: center; }
+.rp-tbl tr.ok td.m { color: #15803d; font-weight: bold; }
+.rp-tbl tr.no td.m { color: #b91c1c; font-weight: bold; }
+.rp-tbl tr.half td.m { color: #b45309; font-weight: bold; }
+.rp-q { padding: 7pt 0 6pt; border-top: .6pt solid #cbd5e1; }
+.rp-qh { display: flex; flex-wrap: wrap; gap: 6pt; align-items: baseline; margin-bottom: 3pt; }
+.rp-qh b { font-weight: bold; }
+.rp-qh .tg { font-size: .78em; border: .6pt solid #64748b; border-radius: 3pt; padding: 0 4pt; }
+.rp-qh .vd { margin-left: auto; font-weight: bold; font-size: .9em; }
+.rp-q.ok .vd { color: #15803d; } .rp-q.no .vd { color: #b91c1c; } .rp-q.half .vd { color: #b45309; }
+.rp-opt, .rp-tf { display: flex; gap: 6pt; align-items: baseline; padding: 1.5pt 6pt; margin: 2pt 0; border-radius: 3pt; border: .6pt solid transparent; }
+.rp-opt .mk, .rp-tf .mk { margin-left: auto; font-size: .8em; font-weight: bold; white-space: nowrap; }
+.rp-opt.ok, .rp-tf.ok { background: #dcfce7; border-color: #86efac; }
+.rp-opt.no, .rp-tf.no { background: #fee2e2; border-color: #fca5a5; }
+.rp-opt.ok .mk, .rp-tf.ok .mk { color: #15803d; } .rp-opt.no .mk, .rp-tf.no .mk { color: #b91c1c; }
+.rp-ans { margin: 3pt 0; }
+.rp-sol { margin-top: 4pt; padding: 4pt 8pt; border-left: 2pt solid #0b7a8c; background: #f0fdfa; font-size: .93em; }
+.rp-sol > b:first-child { color: #0b7a8c; }
+
 
 :root {
   --paper: #F1F5F9;
@@ -1242,6 +1275,32 @@ input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top:
 </div>
 
 <div class="sheet" id="sheet"><div class="sheet-in" id="sheetIn"></div></div>
+<div id="rxModal" class="xm" aria-hidden="true">
+  <div class="xm-card">
+    <div class="xm-form">
+      <div class="xm-head"><span class="xm-ico"><svg class="ico"><use href="#i-file"/></svg></span><div><h3>Xuất PDF kết quả bài làm</h3><p id="rxSummary"></p></div></div>
+      <div class="xm-grid">
+        <div class="xf"><label for="rxName">Họ và tên</label><input type="text" id="rxName" placeholder="Nguyễn Văn A" autocomplete="name"></div>
+        <div class="xf"><label for="rxClass">Lớp</label><input type="text" id="rxClass" placeholder="11A1" autocomplete="off"></div>
+      </div>
+      <div class="xm-opts">
+        <label class="sw"><input type="checkbox" id="rxTable" checked><span></span>Bảng đối chiếu đáp án từng câu</label>
+        <label class="sw"><input type="checkbox" id="rxDetail" checked><span></span>Chi tiết từng câu (đề bài + bài làm)</label>
+        <label class="sw"><input type="checkbox" id="rxWrong"><span></span>Chỉ in chi tiết các câu chưa đúng</label>
+        <label class="sw"><input type="checkbox" id="rxSol" checked><span></span>Kèm lời giải chi tiết</label>
+      </div>
+      <div class="xf"><label for="rxFs">Cỡ chữ</label><select id="rxFs"><option value="11">11 pt</option><option value="12" selected>12 pt</option><option value="13">13 pt</option></select></div>
+      <p class="xm-note"><b>Tải PDF</b> tạo file ngay trong trang (dùng được trên iPad). <b>In…</b> mở hộp thoại in của trình duyệt.</p>
+      <div class="xm-actions"><button type="button" class="btn-ghost-d" id="rxCancel">Hủy</button><button type="button" class="btn-outline" id="rxPrint">In…</button><button type="button" class="btn-primary" id="rxPdf"><svg class="ico"><use href="#i-file"/></svg>Tải PDF</button></div>
+      <div class="xm-done" id="rxDone"></div>
+    </div>
+    <div class="xm-prev">
+      <div class="xm-prev-h"><span>Xem trước</span><small id="rxPages"></small></div>
+      <div class="xm-paper-wrap" id="rxWrap"><div class="xm-paper" id="rxPaper"></div></div>
+      <div class="xm-busy" id="rxBusy"><div class="xm-busy-in"><div class="spin"></div><b id="rxBusyT">Đang tạo PDF…</b><div class="pbar"><i id="rxBusyBar"></i></div></div></div>
+    </div>
+  </div>
+</div>
 <div class="dlg" id="dlg"><div class="dlg-card"><h3 id="dlgT"></h3><p id="dlgB"></p><div class="dlg-actions" id="dlgA"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -5451,6 +5510,7 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
         <table class="rtable"><thead><tr><th>Phần</th><th class="n">Số câu</th><th class="n">Đúng</th><th>Tỉ lệ điểm</th><th class="n">Điểm</th></tr></thead><tbody>${rows}</tbody></table>
         <div class="ractions">
           <button type="button" class="btn-primary" data-r="review">Xem lại bài làm &amp; lời giải</button>
+          <button type="button" class="btn-outline" data-r="pdf"><svg class="ico"><use href="#i-file"/></svg>Xuất PDF kết quả</button>
           <button type="button" class="btn-outline" data-r="again">Làm đề mới cùng cấu hình</button>
           <button type="button" class="btn-outline" data-r="setup">Thay đổi cấu hình</button>
         </div>
@@ -5474,10 +5534,100 @@ const quizItems = JSON.parse(document.getElementById("quizData").textContent);
         $("exTitle").textContent = "Xem lại bài làm — Vật lí 11 · Chương Sóng";
         $("exSubT").textContent = `Điểm ${fmt(r3(S.seq.reduce((s, q) => s + earned(q), 0)))} / ${fmt(S.total)}`;
         navPrev = {}; show("scrExam"); renderQ("q-fade"); renderNav(); window.scrollTo(0, 0);
-      } else if (b.dataset.r === "again") { if (S.custom) window.__startFromBank(S.custom, S.mode); else startExam(); }
+      } else if (b.dataset.r === "pdf") openRx();
+      else if (b.dataset.r === "again") { if (S.custom) window.__startFromBank(S.custom, S.mode); else startExam(); }
       else { S = null; show("scrSetup"); renderSetup(); window.scrollTo(0, 0); }
     });
   }
+
+  /* ================= xuất PDF kết quả ================= */
+  const RX_KEY = "ly11_student_v1";
+  const LET = ["A", "B", "C", "D"];
+  const pe = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function rxOpts() { return { name: $("rxName").value.trim(), cls: $("rxClass").value.trim(), table: $("rxTable").checked, detail: $("rxDetail").checked, wrong: $("rxWrong").checked, sol: $("rxSol").checked, fs: +$("rxFs").value || 12 }; }
+  const ansText = q => {
+    if (q.t === "mcq") return q.ans === null ? "–" : LET[q.ans];
+    if (q.t === "tf") return q.it.items.map(x => q.ans[x.key] === undefined ? "–" : q.ans[x.key] ? "Đ" : "S").join(" ");
+    return shortStr(q) || "–";
+  };
+  const keyText = q => q.t === "mcq" ? LET[q.it.answer] : q.t === "tf" ? q.it.items.map(x => x.answer ? "Đ" : "S").join(" ") : String(q.it.displayAnswer);
+  function resultPrintHtml(o) {
+    const sc = r3(S.seq.reduce((s, q) => s + earned(q), 0)), n = S.seq.length, ten = S.total > 0 ? sc / S.total * 10 : 0;
+    const ok = S.seq.filter(q => verdictOf(q) === "ok").length, blank = S.seq.filter(q => status(q) === "empty").length;
+    const d = new Date(S.start), dstr = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const rank = ten >= 9.99 ? "Điểm tuyệt đối" : ten >= 8 ? "Xuất sắc" : ten >= 6.5 ? "Khá" : ten >= 5 ? "Đạt" : "Cần cố gắng";
+    const vcls = q => { const v = verdictOf(q); return v === "ok" ? "ok" : v === "half" ? "half" : "no"; };
+    let h = `<div class="pr-wrap rp"><div class="pr-head"><div class="pr-title">Kết quả bài làm</div>
+      <div class="pr-sub">Vật lí 11 · Chương Sóng — ${S.mode === "exam" ? "Thi thử" : "Luyện tập"} · ${n} câu · ${fmt(S.total)} điểm · làm lúc ${dstr}</div>
+      <div class="pr-name"><span>Họ và tên: ${o.name ? `<b>${pe(o.name)}</b>` : "……………………………………"}</span><span>Lớp: ${o.cls ? `<b>${pe(o.cls)}</b>` : "…………"}</span></div></div>
+      <div class="rp-box"><div class="rp-score"><b>${fmt(sc)}</b><span>/ ${fmt(S.total)} điểm</span><br><i>${rank}</i></div>
+        <div class="rp-meta"><div>Câu đúng hoàn toàn: <b>${ok}/${n}</b></div><div>Câu bỏ trống: <b>${blank}</b></div>
+        <div>Thời gian làm: <b>${mmss(S.used)}</b> / ${S.min} phút</div><div>${Math.abs(S.total - 10) > 0.02 ? `Quy đổi thang 10: <b>${ten.toFixed(2).replace(".", ",")}</b>` : `Chế độ: <b>${S.mode === "exam" ? "Thi thử" : "Luyện tập"}</b>`}</div></div></div>`;
+    h += `<table class="rp-tbl"><tr><th>Phần</th><th class="c">Số câu</th><th class="c">Đúng</th><th class="c">Điểm</th></tr>` + TYPES.map(({ t, partFull }) => {
+      const qs = S.seq.filter(q => q.t === t); if (!qs.length) return "";
+      return `<tr><td>${partFull}</td><td class="c">${qs.length}</td><td class="c">${qs.filter(q => verdictOf(q) === "ok").length}</td><td class="c"><b>${fmt(r3(qs.reduce((s, q) => s + earned(q), 0)))}</b> / ${fmt(r3(qs.reduce((s, q) => s + q.pts, 0)))}</td></tr>`;
+    }).join("") + `</table>`;
+    if (o.table) {
+      h += `<div class="rp-h">Bảng đối chiếu đáp án</div><table class="rp-tbl"><tr><th class="c">Câu</th><th>Dạng</th><th class="c">Em trả lời</th><th class="c">Đáp án</th><th class="c">Kết quả</th><th class="c">Điểm</th></tr>` +
+        S.seq.map((q, i) => { const v = vcls(q); return `<tr class="${v}"><td class="c">${i + 1}</td><td>${TMAP[q.t].tag}</td><td class="c">${pe(ansText(q))}</td><td class="c">${pe(keyText(q))}</td><td class="c m">${status(q) === "empty" ? "Bỏ trống" : v === "ok" ? "✓ Đúng" : v === "half" ? (q.t === "tf" ? `Đúng ${tfCorrect(q)}/4 ý` : "Một phần") : "✗ Sai"}</td><td class="c">${fmt(earned(q))}/${fmt(q.pts)}</td></tr>`; }).join("") + `</table>`;
+    }
+    if (o.detail) {
+      const list = S.seq.map((q, i) => [q, i]).filter(([q]) => !o.wrong || verdictOf(q) !== "ok");
+      h += `<div class="rp-h">Chi tiết ${o.wrong ? "các câu chưa đúng" : "từng câu"}</div>`;
+      if (!list.length) h += `<p><i>Không có câu nào làm sai — làm tốt lắm!</i></p>`;
+      list.forEach(([q, i]) => {
+        const v = vcls(q), it = q.it;
+        h += `<div class="rp-q ${v}"><div class="rp-qh"><b>Câu ${i + 1}.</b><span class="tg">${TMAP[q.t].tag}</span><span class="vd">${status(q) === "empty" ? "Bỏ trống" : v === "ok" ? "✓ Đúng" : v === "half" ? "Đúng một phần" : "✗ Sai"} · ${fmt(earned(q))}/${fmt(q.pts)} điểm</span></div><div>${it.q}</div>`;
+        if (q.t === "mcq") h += it.options.map((op, k) => { const c = k === it.answer ? "ok" : k === q.ans ? "no" : ""; const mk = k === it.answer && k === q.ans ? "✓ Em chọn · đáp án đúng" : k === it.answer ? "✓ Đáp án đúng" : k === q.ans ? "✗ Em chọn" : ""; return `<div class="rp-opt ${c}"><b>${LET[k]}.</b><span>${op}</span>${mk ? `<span class="mk">${mk}</span>` : ""}</div>`; }).join("");
+        else if (q.t === "tf") h += it.items.map(x => { const a = q.ans[x.key], good = a === x.answer; return `<div class="rp-tf ${a === undefined ? "no" : good ? "ok" : "no"}"><b>${x.key})</b><span>${x.text}</span><span class="mk">Em: ${a === undefined ? "–" : a ? "Đúng" : "Sai"} · Đáp án: ${x.answer ? "Đúng" : "Sai"}</span></div>`; }).join("");
+        else h += `<div class="rp-ans">Em trả lời: <b>${pe(shortStr(q) || "(bỏ trống)")}</b> — Đáp án: <b>${pe(it.displayAnswer)}</b></div>`;
+        if (o.sol && it.explain) h += `<div class="rp-sol"><b>Lời giải.</b> ${it.explain}</div>`;
+        h += `</div>`;
+      });
+    }
+    return h + `</div>`;
+  }
+  const rxFile = o => ("Ket qua - Vat li 11 Song" + (o.name ? " - " + o.name : "")).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  let rxT;
+  function rxPreview() {
+    clearTimeout(rxT);
+    rxT = setTimeout(() => {
+      const o = rxOpts(), paper = $("rxPaper");
+      paper.style.setProperty("--pr-fs", o.fs + "pt");
+      paper.innerHTML = resultPrintHtml(o);
+      const wrap = $("rxWrap"), sc = Math.min(1, (wrap.clientWidth - 40) / paper.offsetWidth);
+      paper.style.transform = `scale(${sc})`; paper.style.marginBottom = `${-(1 - sc) * paper.offsetHeight}px`;
+      $("rxPages").textContent = `ước tính khoảng ${Math.max(1, Math.round(paper.offsetHeight / (297 * 3.78 * 0.92)))} trang A4`;
+    }, 80);
+  }
+  function openRx() {
+    if (!S || !S.done) return;
+    const saved = store.get(RX_KEY, {});
+    if (!$("rxName").value) $("rxName").value = saved.name || "";
+    if (!$("rxClass").value) $("rxClass").value = saved.cls || "";
+    $("rxSummary").textContent = `${S.mode === "exam" ? "Thi thử" : "Luyện tập"} · ${S.seq.length} câu · ${fmt(r3(S.seq.reduce((s, q) => s + earned(q), 0)))} / ${fmt(S.total)} điểm`;
+    $("rxDone").classList.remove("on");
+    $("rxModal").classList.add("open"); $("rxModal").setAttribute("aria-hidden", "false");
+    rxPreview();
+  }
+  const closeRx = () => { $("rxModal").classList.remove("open"); $("rxModal").setAttribute("aria-hidden", "true"); };
+  $("rxCancel").addEventListener("click", closeRx);
+  $("rxModal").addEventListener("mousedown", e => { if (e.target.id === "rxModal") closeRx(); });
+  $("rxModal").addEventListener("input", () => { rxPreview(); store.set(RX_KEY, { name: $("rxName").value.trim(), cls: $("rxClass").value.trim() }); });
+  $("rxModal").addEventListener("change", rxPreview);
+  $("rxPrint").addEventListener("click", () => { const o = rxOpts(); window.__pdf && window.__pdf.print(resultPrintHtml(o), o.fs, rxFile(o)); });
+  $("rxPdf").addEventListener("click", async () => {
+    if (!window.__pdf) return toast("Thiếu bộ tạo PDF");
+    const o = rxOpts(), busy = $("rxBusy"), bar = $("rxBusyBar"), T = $("rxBusyT");
+    $("rxDone").classList.remove("on"); busy.classList.add("on"); $("rxPdf").disabled = true;
+    try {
+      const r = await window.__pdf.render(resultPrintHtml(o), o.fs, (t, p) => { T.textContent = t; bar.style.width = p + "%"; });
+      window.__pdf.done($("rxDone"), r.blob, rxFile(o) + ".pdf", r.pages);
+      toast(`Đã tạo PDF kết quả · ${r.pages} trang`); sfx("ok");
+    } catch (err) { console.error(err); toast("Không tạo được PDF: " + (err && err.message ? err.message : err)); }
+    finally { busy.classList.remove("on"); $("rxPdf").disabled = false; }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("rxModal").classList.contains("open")) closeRx(); });
 
   /* ================= sóng ================= */
   function wavePath(A, ph, mid, H) {
@@ -6386,45 +6536,32 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
   function fileName(o) { return ("KTTX Cot2" + (o.no ? " - " + o.no : "")).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); }
   // In qua hộp thoại trình duyệt: gọi print() ngay trong thao tác bấm (Safari/iPad chặn nếu gọi trễ)
-  function doPrint() {
-    const o = readOpts(), root = $("printRoot");
-    root.style.setProperty("--pr-fs", o.fs + "pt");
-    root.innerHTML = buildPrintHtml(o, false);
-    const old = document.title; document.title = fileName(o);
-    const restore = () => { document.title = old; root.innerHTML = ""; window.removeEventListener("afterprint", restore); };
-    window.addEventListener("afterprint", restore);
-    try { window.print(); } catch (e) { restore(); toast("Trình duyệt này không hỗ trợ in — hãy dùng nút Tải PDF"); return; }
-    if (typeof window.print !== "function") toast("Trình duyệt này không hỗ trợ in — hãy dùng nút Tải PDF");
-  }
+  function doPrint() { const o = readOpts(); printHtml(buildPrintHtml(o, false), o.fs, fileName(o)); }
 
-  // Tạo PDF trực tiếp (html2canvas + jsPDF), không cần hộp thoại in
-  let pdfUrl = null;
-  async function makePdf() {
-    if (!window.jspdf || !window.html2canvas) return toast("Thiếu thư viện tạo PDF");
-    const o = readOpts(), busy = $("pxBusy"), bar = $("pxBusyBar"), T = $("pxBusyT");
-    $("pxDone").classList.remove("on");
-    busy.classList.add("on"); bar.style.width = "4%"; T.textContent = "Đang dàn trang…";
-    $("pxPdf").disabled = true;
+  // ===== Bộ tạo PDF dùng chung (html2canvas + jsPDF) =====
+  const BREAK_SEL = ".pr-head, .pr-part, .pr-q, .pr-q > *, .pr-opts > *, .pr-tf, .pr-short, .pr-sol, .pr-sol > *, .pr-sec > *, .pr-sec h4, table.pr-key tr, .pr-wrap > div, .rp-box, .rp-tbl tr, .rp-h, .rp-q, .rp-q .rp-opt, .rp-q .rp-tf, .rp-q .rp-ans, .rp-q .rp-sol, .rp-q img";
+  const HIDE_SEL = ".pr-head, .pr-part, .pr-q, .pr-sol, .pr-sec-title, .pr-sec h4, table.pr-key, .pr-wrap > div, .rp-box, .rp-tbl tr, .rp-q";
+  async function renderPdf(html, fs, onProg) {
+    if (!window.jspdf || !window.html2canvas) throw new Error("Thiếu thư viện tạo PDF");
+    const prog = onProg || (() => {});
     const host = document.createElement("div");
     host.style.cssText = "position:fixed;left:-20000px;top:0;width:182mm;background:#fff;z-index:-1";
-    host.innerHTML = buildPrintHtml(o, false);
-    host.firstElementChild.style.setProperty("--pr-fs", o.fs + "pt");
+    host.innerHTML = html;
+    host.firstElementChild.style.setProperty("--pr-fs", fs + "pt");
     document.body.appendChild(host);
     try {
+      prog("Đang dàn trang…", 4);
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       await Promise.all([...host.querySelectorAll("img")].map(im => im.decode ? im.decode().catch(() => {}) : 0));
       const W = host.offsetWidth, pageH = Math.floor(W * 267 / 182), total = host.scrollHeight, base = host.getBoundingClientRect().top;
-      // điểm ngắt hợp lệ: đầu các khối; ngắt bắt buộc: đầu các trang phụ (đáp án, lời giải)
       const tops = new Set([0]), forced = [];
-      host.querySelectorAll(".pr-head, .pr-part, .pr-q, .pr-q > *, .pr-opts > *, .pr-tf, .pr-short, .pr-sol, .pr-sol > *, .pr-sec > *, .pr-sec h4, table.pr-key tr, .pr-wrap > div").forEach(el => {
-        const r = el.getBoundingClientRect(); if (r.height) tops.add(Math.round(r.top - base));
-      });
+      host.querySelectorAll(BREAK_SEL).forEach(el => { const r = el.getBoundingClientRect(); if (r.height) tops.add(Math.round(r.top - base)); });
       host.querySelectorAll(".pr-sec").forEach(el => forced.push(Math.round(el.getBoundingClientRect().top - base)));
       const T2 = [...tops].sort((a, b) => a - b);
       const breaks = []; let s = 0;
       while (s < total - 4) {
-        let lim = s + pageH;
+        const lim = s + pageH;
         const f = forced.find(y => y > s + 20 && y <= lim); if (f) { breaks.push([s, f]); s = f; continue; }
         if (lim >= total) { breaks.push([s, total]); break; }
         let cut = 0; for (const y of T2) { if (y > s + pageH * 0.25 && y <= lim) cut = y; }
@@ -6433,44 +6570,62 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       }
       const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
       const scale = Math.min(2.4, 2400 / W);
-      // khung trang: bản sao dịch lên và cắt theo chiều cao; ẩn các khối nằm ngoài trang để chữ không lọt sang
-      const SEL = ".pr-head, .pr-part, .pr-q, .pr-sol, .pr-sec-title, .pr-sec h4, table.pr-key, .pr-wrap > div";
-      const boxes = [...host.querySelectorAll(SEL)].map(el => { const r = el.getBoundingClientRect(); return [r.top - base, r.bottom - base]; });
+      const boxes = [...host.querySelectorAll(HIDE_SEL)].map(el => { const r = el.getBoundingClientRect(); return [r.top - base, r.bottom - base]; });
       const frame = document.createElement("div");
       frame.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;overflow:hidden;background:#fff;z-index:-1`;
       document.body.appendChild(frame);
-      for (let p = 0; p < breaks.length; p++) {
-        const [a, b] = breaks[p];
-        T.textContent = `Đang tạo trang ${p + 1}/${breaks.length}…`; bar.style.width = (8 + 88 * p / breaks.length) + "%";
-        frame.style.height = (b - a) + "px"; frame.innerHTML = "";
-        const clone = host.firstElementChild.cloneNode(true); clone.style.marginTop = (-a) + "px";
-        [...clone.querySelectorAll(SEL)].forEach((el, i) => { const [t, bt] = boxes[i] || [0, 0]; if (bt <= a + 1 || t >= b - 1) el.style.visibility = "hidden"; });
-        frame.appendChild(clone);
-        await new Promise(r => setTimeout(r, 20));
-        const cv = await window.html2canvas(frame, { scale, backgroundColor: "#ffffff", logging: false,
-          ignoreElements: el => el.nodeType === 1 && el !== frame && !frame.contains(el) && !el.contains(frame) && !/^(HEAD|STYLE|LINK|META|TITLE)$/.test(el.tagName) });
-        if (p) pdf.addPage();
-        pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 14, 14, 182, (b - a) * 182 / W, undefined, "FAST");
-        pdf.setFontSize(9); pdf.setTextColor(90); pdf.text(`${p + 1} / ${breaks.length}`, 105, 290, { align: "center" });
-      }
-      frame.remove();
-      bar.style.width = "100%";
-      const blob = pdf.output("blob"), name = fileName(o) + ".pdf";
-      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-      pdfUrl = URL.createObjectURL(blob);
-      const file = (() => { try { return new File([blob], name, { type: "application/pdf" }); } catch (e) { return null; } })();
-      const canShare = file && navigator.canShare && navigator.canShare({ files: [file] });
-      const done = $("pxDone");
-      done.innerHTML = `<b>Đã tạo xong PDF · ${breaks.length} trang</b><p>${canShare ? "Bấm Lưu / chia sẻ để lưu vào ứng dụng Tệp, gửi Zalo, AirDrop…" : "Bấm Tải xuống để lưu file, hoặc Mở PDF để xem rồi dùng nút chia sẻ của trình duyệt."}</p>
-        <div class="row">${canShare ? `<button type="button" class="btn-primary sm" id="pxShare">Lưu / chia sẻ</button>` : ""}<a class="btn-outline sm" href="${pdfUrl}" download="${esc(name)}">Tải xuống</a><a class="btn-outline sm" href="${pdfUrl}" target="_blank" rel="noopener">Mở PDF</a></div>`;
-      done.classList.add("on");
-      if (canShare) $("pxShare").onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
-      toast(`Đã tạo PDF ${breaks.length} trang`);
-    } catch (err) {
-      console.error(err); toast("Không tạo được PDF: " + (err && err.message ? err.message : err));
-    } finally {
-      host.remove(); busy.classList.remove("on"); $("pxPdf").disabled = false;
-    }
+      try {
+        for (let p = 0; p < breaks.length; p++) {
+          const [a, b] = breaks[p];
+          prog(`Đang tạo trang ${p + 1}/${breaks.length}…`, 8 + 88 * p / breaks.length);
+          frame.style.height = (b - a) + "px"; frame.innerHTML = "";
+          const clone = host.firstElementChild.cloneNode(true); clone.style.marginTop = (-a) + "px";
+          [...clone.querySelectorAll(HIDE_SEL)].forEach((el, i) => { const [t, bt] = boxes[i] || [0, 0]; if (bt <= a + 1 || t >= b - 1) el.style.visibility = "hidden"; });
+          frame.appendChild(clone);
+          await new Promise(r => setTimeout(r, 20));
+          const cv = await window.html2canvas(frame, { scale, backgroundColor: "#ffffff", logging: false,
+            ignoreElements: el => el.nodeType === 1 && el !== frame && !frame.contains(el) && !el.contains(frame) && !/^(HEAD|STYLE|LINK|META|TITLE)$/.test(el.tagName) });
+          if (p) pdf.addPage();
+          pdf.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 14, 14, 182, (b - a) * 182 / W, undefined, "FAST");
+          pdf.setFontSize(9); pdf.setTextColor(90); pdf.text(`${p + 1} / ${breaks.length}`, 105, 290, { align: "center" });
+        }
+      } finally { frame.remove(); }
+      prog("Hoàn tất", 100);
+      return { blob: pdf.output("blob"), pages: breaks.length };
+    } finally { host.remove(); }
+  }
+  // Ô "đã tạo xong" với các nút lưu / chia sẻ / mở
+  let pdfUrl = null;
+  function showPdfDone(box, blob, name, pages) {
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    pdfUrl = URL.createObjectURL(blob);
+    const file = (() => { try { return new File([blob], name, { type: "application/pdf" }); } catch (e) { return null; } })();
+    const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    box.innerHTML = `<b>Đã tạo xong PDF · ${pages} trang</b><p>${canShare ? "Bấm Lưu / chia sẻ để lưu vào ứng dụng Tệp, gửi Zalo, AirDrop…" : "Bấm Tải xuống để lưu file, hoặc Mở PDF để xem rồi dùng nút chia sẻ của trình duyệt."}</p>
+      <div class="row">${canShare ? `<button type="button" class="btn-primary sm" data-share>Lưu / chia sẻ</button>` : ""}<a class="btn-outline sm" href="${pdfUrl}" download="${esc(name)}">Tải xuống</a><a class="btn-outline sm" href="${pdfUrl}" target="_blank" rel="noopener">Mở PDF</a></div>`;
+    box.classList.add("on");
+    const sb = box.querySelector("[data-share]"); if (sb) sb.onclick = () => navigator.share({ files: [file], title: name }).catch(() => {});
+  }
+  function printHtml(html, fs, title) {
+    const root = $("printRoot");
+    root.style.setProperty("--pr-fs", fs + "pt");
+    root.innerHTML = html;
+    const old = document.title; document.title = title;
+    const restore = () => { document.title = old; root.innerHTML = ""; window.removeEventListener("afterprint", restore); };
+    window.addEventListener("afterprint", restore);
+    try { window.print(); } catch (e) { restore(); toast("Trình duyệt này không hỗ trợ in — hãy dùng nút Tải PDF"); }
+  }
+  window.__pdf = { render: renderPdf, done: showPdfDone, print: printHtml };
+
+  async function makePdf() {
+    const o = readOpts(), busy = $("pxBusy"), bar = $("pxBusyBar"), T = $("pxBusyT");
+    $("pxDone").classList.remove("on"); busy.classList.add("on"); $("pxPdf").disabled = true;
+    try {
+      const r = await renderPdf(buildPrintHtml(o, false), o.fs, (t, p) => { T.textContent = t; bar.style.width = p + "%"; });
+      showPdfDone($("pxDone"), r.blob, fileName(o) + ".pdf", r.pages);
+      toast(`Đã tạo PDF ${r.pages} trang`);
+    } catch (err) { console.error(err); toast("Không tạo được PDF: " + (err && err.message ? err.message : err)); }
+    finally { busy.classList.remove("on"); $("pxPdf").disabled = false; }
   }
   $("pxCancel").addEventListener("click", closeExport);
   $("pxGo").addEventListener("click", doPrint);
